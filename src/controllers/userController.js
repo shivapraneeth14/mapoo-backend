@@ -69,7 +69,7 @@ export async function deleteMe(req, res) {
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
   })
   res.json({ message: 'Account deleted' })
 }
