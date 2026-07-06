@@ -1,6 +1,7 @@
 {
   "name": "mapoo-server",
   "version": "1.0.0",
+  "engines": { "node": ">=18" },
   "type": "module",
   "scripts": {
     "dev": "nodemon src/index.js",

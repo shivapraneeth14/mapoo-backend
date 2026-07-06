@@ -121,7 +121,7 @@ export async function getEvents(req, res) {
 
 export async function updateEvent(req, res) {
   const { id } = req.params
-  const { title, description, interest, startTime, endTime, chatMode } = req.body
+  const { title, description, interest, lat, lng, startTime, endTime, chatMode } = req.body
 
   const event = await Event.findById(id)
   if (!event) {
@@ -134,6 +134,12 @@ export async function updateEvent(req, res) {
   if (title !== undefined) event.title = title.trim()
   if (description !== undefined) event.description = description.trim()
   if (interest !== undefined) event.interest = interest.trim() || undefined
+  if (lat !== undefined && lng !== undefined) {
+    event.location = {
+      type: 'Point',
+      coordinates: [parseFloat(lng), parseFloat(lat)],
+    }
+  }
   if (startTime !== undefined) event.startTime = new Date(startTime)
   if (endTime !== undefined) event.endTime = endTime ? new Date(endTime) : null
   if (chatMode !== undefined) event.chatMode = chatMode

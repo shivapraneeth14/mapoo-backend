@@ -65,11 +65,18 @@ describe('applyPrivacyFuzz', () => {
     }
   }
 
-  it('returns exact coordinates when viewing own profile', () => {
-    const user = makeUser(viewerId, 'fuzzed', { lat: 10, lng: 20 })
+  it('returns exact coordinates when viewing own profile with visible privacy', () => {
+    const user = makeUser(viewerId, 'visible', { lat: 10, lng: 20 })
     const result = applyPrivacyFuzz(user, viewerId)
     expect(result.lat).toBe(10)
     expect(result.lng).toBe(20)
+  })
+
+  it('applies fuzzing when viewing own profile with fuzzed privacy', () => {
+    const user = makeUser(viewerId, 'fuzzed', { lat: 10, lng: 20 })
+    const result = applyPrivacyFuzz(user, viewerId)
+    expect(result.lat).not.toBe(10)
+    expect(result.lng).not.toBe(20)
   })
 
   it('applies fuzzing for other users with fuzzed privacy', () => {
@@ -77,6 +84,13 @@ describe('applyPrivacyFuzz', () => {
     const result = applyPrivacyFuzz(user, viewerId)
     expect(result.lat).not.toBe(10)
     expect(result.lng).not.toBe(20)
+  })
+
+  it('applies fuzzing within precision range for fuzzed privacy', () => {
+    const user = makeUser(otherId, 'fuzzed', { lat: 10, lng: 20 })
+    const result = applyPrivacyFuzz(user, viewerId)
+    expect(Math.abs(result.lat - 10)).toBeLessThanOrEqual(0.003 / 2)
+    expect(Math.abs(result.lng - 20)).toBeLessThanOrEqual(0.003 / 2)
   })
 
   it('applies minimal fuzzing for visible privacy', () => {

@@ -19,11 +19,13 @@ export function fuzzCoordinates(lat, lng, userId, precision) {
 }
 
 export function applyPrivacyFuzz(user, viewerId) {
-  if (String(user._id) === String(viewerId)) {
+  const isSelf = String(user._id) === String(viewerId)
+
+  if (isSelf && user.locationPrivacy === 'visible') {
     return { lat: user.location.coordinates[1], lng: user.location.coordinates[0] }
   }
 
-  const precision = user.locationPrivacy === 'fuzzed' ? 0.005 : 0.001
+  const precision = user.locationPrivacy === 'fuzzed' ? 0.003 : 0.001
   return fuzzCoordinates(
     user.location.coordinates[1],
     user.location.coordinates[0],
